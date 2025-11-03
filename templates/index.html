@@ -1,0 +1,66 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Monitoramento CTO - Itaperuna RJ</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+  <link rel="stylesheet" href="/static/style.css"/>
+</head>
+<body>
+  <header><h1>Monitoramento CTO - Itaperuna, RJ (Demo)</h1></header>
+  <div id="map"></div>
+  <aside id="sidebar">
+    <h3>CTOs</h3>
+    <div id="list"></div>
+    <h4>Eventos recentes (simulação)</h4>
+    <ul id="events"></ul>
+  </aside>
+
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+  <script>
+    const map = L.map('map').setView([-21.2055, -41.8870], 13);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom:19, attribution: '© OpenStreetMap' }).addTo(map);
+
+    let markers = {};
+
+    function colorByStatus(s){
+      if(s==='online') return '#2ecc71';
+      if(s==='partial') return '#f1c40f';
+      return '#e74c3c';
+    }
+
+    async function loadData(){
+      const r = await fetch('/dados'); const data = await r.json();
+      const list = document.getElementById('list'); list.innerHTML = '';
+      Object.values(markers).forEach(m => map.removeLayer(m));
+      markers = {};
+      data.forEach(cto=>{
+        const key = cto.id;
+        const lat = cto.latitude || -21.2055;
+        const lon = cto.longitude || -41.8870;
+        const color = colorByStatus(cto.status);
+        const marker = L.circleMarker([lat, lon], {radius:10, color: color, fillOpacity:0.95, weight:2}).addTo(map);
+        marker.bindPopup(`<b>${cto.nome}</b><br/>Status: <b style="color:${color}">${cto.status.toUpperCase()}</b><br/>Portas: ${cto.portas_ocupadas}/${cto.total_portas}<br/>Livres: ${cto.livres}`);
+        markers[key] = marker;
+
+        const div = document.createElement('div');
+        div.className = 'ctoItem';
+        div.innerHTML = `<b>${cto.nome}</b><br/><span style="color:${color}">${cto.status}</span> — ${cto.portas_ocupadas}/${cto.total_portas} portas`;
+        div.onclick = ()=>{ map.setView([lat,lon],16); marker.openPopup(); };
+        list.appendChild(div);
+      });
+
+      const evList = document.getElementById('events'); evList.innerHTML = '';
+      data.forEach(cto=>{
+        if(cto.status==='offline'){
+          const li = document.createElement('li'); li.textContent = `${new Date().toLocaleString()} — ${cto.nome} sem sinal (${cto.portas_ocupadas}/${cto.total_portas})`;
+          evList.appendChild(li);
+        }
+      });
+    }
+
+    loadData();
+    setInterval(loadData, 8000);
+  </script>
+</body>
+</html>

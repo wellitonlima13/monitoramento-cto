@@ -1,0 +1,6 @@
+body { margin:0; font-family: Arial, sans-serif; }
+header { background:#00984a; color:#fff; padding:12px; text-align:center; }
+#map { position: absolute; top:60px; bottom:0; left:0; right: 380px; }
+#sidebar { position: absolute; top:60px; right:0; width:380px; bottom:0; overflow:auto; background:#f7f7f7; padding:12px; border-left:1px solid #ddd; }
+.ctoItem { padding:8px; border-bottom:1px solid #e0e0e0; cursor:pointer; }
+.ctoItem:hover { background:#fff; }
